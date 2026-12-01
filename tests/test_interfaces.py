@@ -65,3 +65,29 @@ def test_bad_cli_submission_returns_json_and_distinct_exit_status(tmp_path):
     assert finished.returncode == 2
     assert json.loads(finished.stderr) == {'reason':'invalid_identifier','field':'terminal'}
     assert finished.stdout == ''
+
+
+def test_http_followup_open_and_read_require_authenticated_subject(desk, payload, monkeypatch):
+    monkeypatch.setenv('APP_OPERATOR_TOKEN', 'followup-check')
+    monkeypatch.setenv('APP_OPERATOR_GROUPS', 'bay-desk')
+    with TestClient(create_app(desk.editions.path)) as client:
+        auth = {'Authorization':'Bearer followup-check'}
+        query = {field: value for field, value in payload.items() if field != 'subject'}
+        decided = client.post('/bay/find-unload', json=query, headers=auth).json()
+        body = {'receipt':decided['receipt'], 'terminal':payload['terminal'], 'consist':'shunt-9'}
+        anonymous = client.post('/bay/followups', json=body)
+        assert anonymous.status_code == 422
+        assert anonymous.json()['reason'] == 'authenticated_handover_required'
+        opened = client.post('/bay/followups', json=body, headers=auth)
+        assert opened.status_code == 201, opened.text
+        order = opened.json()
+        assert order['action'] == 'follow-up-order'
+        assert order['primary']['choice'] == 'bay-001'
+        assert order['requeue_exposed'] is True
+        replay = client.post('/bay/followups', json=body, headers=auth)
+        assert replay.json()['ticket'] == order['ticket']
+        reread = client.get(f"/bay/followups/{order['ticket']}", params={'scope':payload['terminal']}, headers=auth)
+        assert reread.status_code == 200
+        assert reread.json()['state'] == 'open'
+        outsider = client.get(f"/bay/followups/{order['ticket']}", params={'scope':payload['terminal']})
+        assert outsider.status_code == 404

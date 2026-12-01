@@ -10,11 +10,17 @@ from .crane_admission.service import duty_review, evaluate
 from .unload_window.contracts import Principal
 from .unload_window.service import approval_deadline, choose, decision_envelope, review_offer, verify_handover
 from .wagon_triage import service as journal
+from .followup_order import service as followup
+
+
+def setup_catalog(con):
+    journal.setup(con)
+    followup.setup(con)
 
 
 class Desk:
     def __init__(self, db):
-        self.editions = Editions(db, journal.setup)
+        self.editions = Editions(db, setup_catalog)
 
     def publish(self, payload):
         if not isinstance(payload, dict):
@@ -93,6 +99,62 @@ class Desk:
         with self.editions.connection(write=True) as con:
             view = self.editions.view(con, moment, scope)
             return journal.register_handover(con, ticket, payload['choice'], scope, view, principal, moment)
+
+    def open_followup(self, payload, principal, *, clock=None):
+        if not isinstance(payload, dict):
+            raise InputProblem('expected_object', 'followup')
+        extra = sorted(set(payload) - {'receipt', 'terminal', 'consist', 'backups'})
+        if extra:
+            raise InputProblem('unexpected_followup_field', extra[0])
+        scope = key(payload.get('terminal'), 'terminal')
+        origin = key(payload.get('receipt'), 'receipt')
+        consist = key(payload.get('consist'), 'consist')
+        backups = payload.get('backups', 2)
+        if type(backups) is not int or not 0 <= backups <= 5:
+            raise InputProblem('backups_out_of_range', 'backups')
+        if not principal.operator and principal.subject == 'public':
+            raise InputProblem('authenticated_handover_required', 'subject')
+        moment = clock or datetime.now(timezone.utc)
+        with self.editions.connection(write=True) as con:
+            view = self.editions.view(con, moment, scope)
+            source = journal.open_receipt(con, origin, principal, view)
+            if source is None or source['terminal'] != scope or journal.potential_expiry(source, moment):
+                raise InputProblem('unknown_or_invalidated_receipt', 'receipt')
+            return followup.open_order(con, source, origin, consist, backups, view, principal, moment)
+
+    def followup(self, ticket, scope, principal, *, clock=None):
+        key(scope, 'terminal')
+        key(ticket, 'followup')
+        with self.editions.connection() as con:
+            view = self.editions.view(con, clock or datetime.now(timezone.utc), scope)
+            return followup.read(con, ticket, scope, principal, view)
+
+    @staticmethod
+    def _settlement(payload):
+        if not isinstance(payload, dict) or set(payload) != {'choice', 'expected_revision'}:
+            raise InputProblem('expected_followup_settlement', 'choice')
+        revision = payload['expected_revision']
+        if type(revision) is not int or revision < 0:
+            raise InputProblem('nonnegative_revision_required', 'expected_revision')
+        return key(payload['choice'], 'choice'), revision
+
+    def sign_followup(self, ticket, scope, payload, principal, *, clock=None):
+        key(scope, 'terminal')
+        key(ticket, 'followup')
+        choice, revision = self._settlement(payload)
+        moment = clock or datetime.now(timezone.utc)
+        with self.editions.connection(write=True) as con:
+            view = self.editions.view(con, moment, scope)
+            return followup.sign(con, ticket, scope, choice, revision, view, principal, moment)
+
+    def rebook_followup(self, ticket, scope, payload, principal, *, clock=None):
+        key(scope, 'terminal')
+        key(ticket, 'followup')
+        choice, revision = self._settlement(payload)
+        moment = clock or datetime.now(timezone.utc)
+        with self.editions.connection(write=True) as con:
+            view = self.editions.view(con, moment, scope)
+            return followup.rebook(con, ticket, scope, choice, revision, view, principal, moment)
 
 
 

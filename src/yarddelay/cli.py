@@ -59,6 +59,25 @@ def arguments():
     accept.add_argument('--scope', required=True)
     accept.add_argument('--subject', required=True)
     accept.add_argument('--groups', default='')
+
+    follow = sub.add_parser('followup-open', help='从卸货推荐回执为待调车编组开接续单')
+    follow.add_argument('--from', dest='input', required=True)
+    follow.add_argument('--groups', default='', help='本地操作者声明经过核验的用户组')
+    follow.add_argument('--subject')
+    sheet = sub.add_parser('followup', help='读取本人接续单当前状态与在单工位的实时停用')
+    sheet.add_argument('--ticket', required=True)
+    sheet.add_argument('--scope', required=True)
+    sheet.add_argument('--subject', required=True)
+    sheet.add_argument('--groups', default='')
+    for name, hint in (('followup-sign', '签收接续单上的首选或仍合格备选'),
+                       ('followup-rebook', '把接续单上的合格备选改签为首选')):
+        settle = sub.add_parser(name, help=hint)
+        settle.add_argument('--ticket', required=True)
+        settle.add_argument('--choice', required=True)
+        settle.add_argument('--revision', required=True, type=int)
+        settle.add_argument('--scope', required=True)
+        settle.add_argument('--subject', required=True)
+        settle.add_argument('--groups', default='')
     return parser
 
 
@@ -90,6 +109,18 @@ def execute(args):
 
     if op == 'signal-unloading':
         return desk.handover(args.ticket, args.scope, {'choice':args.choice}, subject_for(args))
+    if op == 'followup-open':
+        raw = document(args.input)
+        if not isinstance(raw, dict):
+            raise InputProblem('expected_object', 'followup')
+        return desk.open_followup(raw, subject_for(args, raw))
+    if op == 'followup':
+        return desk.followup(args.ticket, args.scope, subject_for(args))
+    if op in ('followup-sign', 'followup-rebook'):
+        settlement = {'choice': args.choice, 'expected_revision': args.revision}
+        if op == 'followup-sign':
+            return desk.sign_followup(args.ticket, args.scope, settlement, subject_for(args))
+        return desk.rebook_followup(args.ticket, args.scope, settlement, subject_for(args))
     raise ValueError(f'unknown operation {op}')
 
 

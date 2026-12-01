@@ -103,6 +103,25 @@ def create_app(database=None):
                 desk: Desk = Depends(get_desk)):
         return desk.handover(identity, scope, data, principal)
 
+    @api.post('/followups', status_code=201)
+    def open_followup(data: dict, principal: Principal = Depends(current_principal), desk: Desk = Depends(get_desk)):
+        return desk.open_followup(data, principal)
+
+    @api.get('/followups/{ticket}')
+    def followup(ticket: str, scope: str, principal: Principal = Depends(current_principal),
+                 desk: Desk = Depends(get_desk)):
+        return desk.followup(ticket, scope, principal)
+
+    @api.post('/followups/{ticket}/sign')
+    def sign_followup(ticket: str, scope: str, data: dict, principal: Principal = Depends(current_principal),
+                      desk: Desk = Depends(get_desk)):
+        return desk.sign_followup(ticket, scope, data, principal)
+
+    @api.post('/followups/{ticket}/rebook')
+    def rebook_followup(ticket: str, scope: str, data: dict, principal: Principal = Depends(current_principal),
+                        desk: Desk = Depends(get_desk)):
+        return desk.rebook_followup(ticket, scope, data, principal)
+
     instance.include_router(api)
     return instance
 

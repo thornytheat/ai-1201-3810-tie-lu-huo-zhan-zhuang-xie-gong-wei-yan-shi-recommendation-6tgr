@@ -32,3 +32,11 @@
 正常动作 `suggest-unload-window` 会返回 `unload_windows` 及入选来源。无法自动裁决时返回 `defer-to-yard-control`，`reasons` 按业务拒绝原因汇总。回执绑定主体、即时授权组和发布游标，重试相同幂等键可凭回执复现当期决策。`as_of` 为决策时点，`decision_window` 列明复核截止时点。授权变化、运行禁用生效或回执到期后，重新查询需要使用新的幂等键。
 
 值班签收可调用 `POST /bay/receipts/{identity}/signal-unloading?scope=silver-junction`，请求体为 `{"choice":"候选标识"}`。调用者须具备当期回执的主体和授权组。服务保存首次签收时间、回执版本及业务证据。
+
+## 接续单
+
+`POST /bay/followups` 从当期 `suggest-unload-window` 回执为待调车编组开接续单，字段为 `receipt`、`terminal`、`consist`，可选 `backups`（0 到 5，默认 2）。回执必须在开单时仍然有效；同一回执与编组重复开单返回原单，单号由回执与编组派生。
+
+首选严格按首车时效取回执首位（等待分钟最小），不为凑备选而推迟。备选从回执后续合格项中过滤掉与单上已有工位共用进站股道（`track_groups` 相交或缺失）者，再按时效取满备选槽；共用同一进站股道的工位不能互作备选。凑不出可靠备选时 `requeue_exposed` 为真：首选临时停用则整车重新排队。`track_conflicts_skipped` 记录因股道冲突被排除的合格项数。
+
+`POST /bay/followups/{ticket}/sign?scope=...` 与 `POST /bay/followups/{ticket}/rebook?scope=...` 的请求体为 `{"choice":"在单工位","expected_revision":n}`。原单尚未签收时，上游停用状态变化后：失效首选拒绝签收（`followup_choice_on_operational_hold`），仍合格的备选沿原单接续签收，单号与来源回执不变，回执 `continued_via` 为 `backup`。改签把仍合格的备选提升为首选，原首选回到备选首位，单据保持未签收。签收与改签都携带 `expected_revision`，同一张单的并发签收或改签只有一处放行，其余得到 409。`GET /bay/followups/{ticket}?scope=...` 返回单当前状态及在单工位的实时停用 `live_holds`。

@@ -26,6 +26,8 @@ docker compose exec -T app yarddelay switch --generation 1 --cursor 2
 
 `publish` 接受 `--from -` 读取标准输入。退出码 2 表示业务字段无法验证，3 表示游标或幂等标记冲突，4 表示输入文件或状态库不可用。JSON 回执的主列表为 `unload_windows`。在已有数据的库中发布时，应先读取 `status` 并更新变更单里的 `expected_cursor`。
 
+`followup-open --from <文件>` 从 `find-unload` 回执为待调车编组开接续单（输入字段见 [SPEC](docs/SPEC.md)），`followup-sign` 与 `followup-rebook` 凭 `--ticket`、`--choice`、`--revision` 签收或改签，`followup` 读取单当前状态。
+
 本地 Python 3.12 也可直接运行 `pip install -r requirements.txt`、`pip install --no-deps -e .`、`yarddelay seed` 和 `yarddelay demo`。默认数据库路径 `state/yarddelay.sqlite`，可用环境变量 `APP_DB` 或 CLI `--db` 指定。
 
 ## HTTP 入口
