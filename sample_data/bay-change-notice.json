@@ -1,0 +1,30 @@
+{
+  "publication": "bay-stop-notice",
+  "expected_cursor": 1,
+  "changes": [
+    {
+      "id": "bay-counter",
+      "kind": "signal",
+      "op": "put",
+      "body": {
+        "scope": "silver-junction",
+        "target": "bay-001",
+        "attributes": {
+          "schema": 99,
+          "observed_at": "2030-06-05T14:00:00Z",
+          "available_at": "2030-06-05T14:00:00Z"
+        }
+      }
+    },
+    {
+      "id": "bay-incomplete",
+      "kind": "bay",
+      "op": "put",
+      "body": {
+        "scope": "silver-junction",
+        "label": "",
+        "attributes": {}
+      }
+    }
+  ]
+}

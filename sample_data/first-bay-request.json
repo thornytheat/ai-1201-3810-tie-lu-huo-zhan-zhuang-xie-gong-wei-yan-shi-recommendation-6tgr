@@ -1,0 +1,15 @@
+{
+  "text": "pallet",
+  "subject": "preview-operator",
+  "terminal": "silver-junction",
+  "at": "2030-06-05T14:00:00Z",
+  "facts": {
+    "track_group": "north-2",
+    "height_cm": 415,
+    "length_m": 22,
+    "cargo_type": "pallet",
+    "latest_wait_minutes": 50
+  },
+  "limit": 3,
+  "request_id": "desk-preview"
+}

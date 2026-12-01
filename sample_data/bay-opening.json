@@ -1,0 +1,179 @@
+{
+  "publication": "bay-opening-sheet",
+  "expected_cursor": 0,
+  "changes": [
+    {
+      "id": "bay-001",
+      "kind": "bay",
+      "op": "put",
+      "body": {
+        "label": "Pallet crane north receiving bay",
+        "text": "Pallet transfer with overhead lifting gear for protected wagons",
+        "scope": "silver-junction",
+        "attributes": {
+          "track_groups": [
+            "north-2"
+          ],
+          "clearance_cm": 460,
+          "track_length_m": 85,
+          "cargo_permits": [
+            "pallet",
+            "timber"
+          ],
+          "confirmed_after": "2030-06-05T14:20:00Z"
+        },
+        "terms": [
+          "pallet"
+        ]
+      }
+    },
+    {
+      "id": "bay-004",
+      "kind": "bay",
+      "op": "put",
+      "body": {
+        "label": "Pallet crane north receiving bay / exception",
+        "text": "Pallet transfer with overhead lifting gear for protected wagons",
+        "scope": "silver-junction",
+        "attributes": {
+          "track_groups": [
+            "north-2"
+          ],
+          "clearance_cm": 400,
+          "track_length_m": 85,
+          "cargo_permits": [
+            "pallet",
+            "timber"
+          ],
+          "confirmed_after": "2030-06-05T14:20:00Z"
+        },
+        "terms": [
+          "pallet"
+        ]
+      }
+    },
+    {
+      "id": "bay-010",
+      "kind": "bay",
+      "op": "put",
+      "body": {
+        "label": "Pallet crane north receiving bay / affiliate only",
+        "text": "Pallet transfer with overhead lifting gear for protected wagons",
+        "scope": "silver-junction",
+        "attributes": {
+          "track_groups": [
+            "north-2"
+          ],
+          "clearance_cm": 460,
+          "track_length_m": 85,
+          "cargo_permits": [
+            "pallet",
+            "timber"
+          ],
+          "confirmed_after": "2030-06-05T14:20:00Z"
+        },
+        "groups": [
+          "regional-supervisor"
+        ]
+      }
+    },
+    {
+      "id": "bay-018",
+      "kind": "bay",
+      "op": "put",
+      "body": {
+        "label": "Pallet crane north receiving bay / next schedule",
+        "text": "Pallet transfer with overhead lifting gear for protected wagons",
+        "scope": "silver-junction",
+        "attributes": {
+          "track_groups": [
+            "north-2"
+          ],
+          "clearance_cm": 460,
+          "track_length_m": 85,
+          "cargo_permits": [
+            "pallet",
+            "timber"
+          ],
+          "confirmed_after": "2030-06-05T14:20:00Z"
+        },
+        "valid_from": "2030-06-07T09:00:00Z"
+      }
+    },
+    {
+      "id": "bay-025",
+      "kind": "bay",
+      "op": "put",
+      "body": {
+        "label": "Pallet crane north receiving bay / previous schedule",
+        "text": "Pallet transfer with overhead lifting gear for protected wagons",
+        "scope": "silver-junction",
+        "attributes": {
+          "track_groups": [
+            "north-2"
+          ],
+          "clearance_cm": 460,
+          "track_length_m": 85,
+          "cargo_permits": [
+            "pallet",
+            "timber"
+          ],
+          "confirmed_after": "2030-06-05T14:20:00Z"
+        },
+        "valid_until": "2030-06-05T13:58:00Z"
+      }
+    },
+    {
+      "id": "bay-031",
+      "kind": "bay",
+      "op": "put",
+      "body": {
+        "label": "Pallet crane north receiving bay / neighboring region",
+        "text": "Pallet transfer with overhead lifting gear for protected wagons",
+        "scope": "separate-branch",
+        "attributes": {
+          "track_groups": [
+            "north-2"
+          ],
+          "clearance_cm": 460,
+          "track_length_m": 85,
+          "cargo_permits": [
+            "pallet",
+            "timber"
+          ],
+          "confirmed_after": "2030-06-05T14:20:00Z"
+        }
+      }
+    },
+    {
+      "id": "bay-legacy",
+      "kind": "signal",
+      "op": "put",
+      "body": {
+        "scope": "silver-junction",
+        "target": "bay-001",
+        "attributes": {
+          "delay_seconds": 480,
+          "schema": 1,
+          "observed_at": "2030-06-05T13:58:00Z",
+          "available_at": "2030-06-05T14:00:00Z"
+        }
+      }
+    },
+    {
+      "id": "bay-future",
+      "kind": "signal",
+      "op": "put",
+      "body": {
+        "scope": "silver-junction",
+        "target": "bay-001",
+        "attributes": {
+          "p90_minutes": 18,
+          "schema": 2,
+          "observed_at": "2030-06-05T14:00:00Z",
+          "available_at": "2030-06-05T14:20:00Z"
+        }
+      }
+    }
+  ]
+}
